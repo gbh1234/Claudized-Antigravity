@@ -10,6 +10,10 @@
 
 ## 效果预览
 
+**开始页面（Home）**
+
+![开始页面预览](docs/preview-home.jpg)
+
 **浅色模式（Clay Light）**
 
 ![Clay Light 效果预览](docs/preview-light.jpg)
