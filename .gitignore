@@ -8,3 +8,11 @@ node_modules/
 
 # Local notes
 RELEASE_PROMPT.md
+
+# Local backups, logs, shortcuts, debug probes & font binaries
+previous-v*/
+fonts/
+*.lnk
+launch.log
+restart.log
+layout-test.cjs

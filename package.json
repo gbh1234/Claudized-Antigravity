@@ -1,7 +1,8 @@
 {
   "name": "claudized-antigravity",
   "version": "1.0.0",
-  "description": "Claude Code-style light/dark theme, Simplified Chinese UI and a Gemini side window for Google Antigravity, injected over CDP without modifying the app.",
+  "description": "Claude Desktop-grade UI/UX upgrade (ClaudeGravity) for Google Antigravity, built on Claudized-Antigravity: theme, typography, sidebar rail, prompt drawer, Simplified Chinese UI and Gemini window over CDP.",
+  "repository": "https://github.com/gbh1234/Claudized-Antigravity",
   "license": "MIT",
   "private": true,
   "os": ["win32", "darwin"],

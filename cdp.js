@@ -199,6 +199,7 @@ function buildInjectExpression(css, i18nScript = '', look = {}) {
 }
 
 const REMOVE_EXPRESSION = `(() => {
+  try { window.__claudeGravity?.destroy(); } catch {} delete window.__claudeGravity;
   const nodes = document.querySelectorAll('style#${STYLE_ID}, style[id^="ag-custom"]');
   nodes.forEach((n) => n.remove());
   document.documentElement.removeAttribute('data-ag-preset');

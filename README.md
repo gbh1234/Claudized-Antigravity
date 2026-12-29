@@ -10,6 +10,12 @@
 
 ## 功能
 
+**ClaudeGravity 桌面级体验增强（本仓库核心扩展）**
+- **全局字体与排版精修**：统一 UI 无衬线（`Anthropic Sans` / `Segoe UI`）、回复正文衬线阅读体（`Sitka Text` + 霞鹜文楷 `95%` 光学缩放，平衡中英与数字加粗字重）、等宽代码；紧凑自然的段距与分点间距，去底色编辑部风格引用块，收薄的 Claude 风格红棕行内代码，无双层套娃边框的代码块与表格，以及 `42px` 柔和纸片化文件附件卡片（低饱和 `PDF` / `DOCX` 徽章）
+- **首页与输入体验**：顶部 `对话 / Code` 丝滑滑块切换（自动探测 Antigravity 界面布局并支持双语），星芒 / 小螃蟹彩蛋问候区，统一无衬线输入与占位符字体，静音幽灵语音按钮，居中的 `+` 添加上下文圆钮，以及 **80 条本地分类建议抽屉**（一键换一批、键盘导航与输入草稿微光反馈）
+- **侧边栏与外壳工艺**：紧凑利落的主导航（`30px` 行高 / `13.5px` 字号）、`500` 字重无内框选中态、置顶星标与运行态指示条；与原生 `500ms` 动画完全同步的 **`50px` 无缝收起窄轨**（含 `data-tip` 悬浮提示、历史时间线与实时搜索过滤、项目筛选、IME 输入法安全）；账户浮层与剩余额度可视化环；Base UI 弹出菜单美化（含单选/多选/分组标题/危险项）；以及 Windows 原生清晰的 `ew-resize` / `ns-resize` 分栏缩放光标
+- **Windows 一键启动与热重启工具**：提供 `Launch-Claudized.vbs`（静默启动 Antigravity 并自动拉起守护进程）、`Restart-Gravity.cmd`（安全重启本地守护进程）及 `draft-test.cjs` / `draft-check.cjs` 离线校验脚本
+
 **主题**
 - 两种配色风格，在设置 → 外观 → **配色风格** 中切换，各有浅色、深色两套，跟随 Antigravity 自身的明暗切换：
   - **陶土 Clay**（默认）：米白 / 炭灰底色，陶土红强调色
@@ -67,7 +73,7 @@
 ## 安装（Windows）
 
 ```bat
-git clone https://github.com/AlexByoung/Claudized-Antigravity.git %USERPROFILE%\.antigravity-patch
+git clone https://github.com/gbh1234/Claudized-Antigravity.git %USERPROFILE%\.antigravity-patch
 cd %USERPROFILE%\.antigravity-patch
 copy config.example.json config.json
 ```
@@ -87,7 +93,7 @@ copy config.example.json config.json
 ## 安装（macOS）
 
 ```bash
-git clone https://github.com/AlexByoung/Claudized-Antigravity.git ~/.antigravity-patch
+git clone https://github.com/gbh1234/Claudized-Antigravity.git ~/.antigravity-patch
 cd ~/.antigravity-patch
 cp config.example.json config.json
 ./watch.sh
@@ -138,6 +144,11 @@ Gemini 的 Edge 配置目录：`%LOCALAPPDATA%\AntigravityPatch\EdgeGemini`。�
 | `inject.js` | 入口：单次注入 / 守护模式，处理页面回调、热更新 |
 | `cdp.js` | CDP 连接、注入表达式、撤销表达式 |
 | `theme.css` | 主题（1 浅色 · 2 深色 · 3 组件 · 4 代码高亮 · 5 VS Code · 6 字体 · 7 标题栏 · 8 经典风格） |
+| `gravity.css` | ClaudeGravity 桌面级样式层（字体排版、首页与输入框、建议抽屉、侧边栏与窄轨、附件卡片、菜单美化） |
+| `gravity.js` | ClaudeGravity 运行时层（模式切换、问候与 80 条本地建议抽屉、历史时间线筛选、额度环、窄轨同步） |
+| `launch.cjs` + `Launch-Claudized.vbs` | Windows 一键静默启动 Antigravity 并自动拉起/刷新守护进程 |
+| `Restart-Gravity.cmd` + `restart-local.ps1` + `stop-outdated.ps1` | Windows 本地安全重启守护进程工具 |
+| `draft-test.cjs` + `draft-check.cjs` | 建议抽屉文案提取与草稿替换逻辑离线测试 |
 | `i18n.js` | 翻译引擎、设置页「语言」「Gemini」「检查更新」行 |
 | `locale.zh-CN.js` | 简体中文词库 |
 | `modes.js` | 左上角 Gemini 按钮 / 切换下拉菜单 |
@@ -174,18 +185,20 @@ Gemini 的 Edge 配置目录：`%LOCALAPPDATA%\AntigravityPatch\EdgeGemini`。�
 
 ## 致谢
 
-本项目受 X（Twitter）上 [@Arcadia_Bao](https://x.com/Arcadia_Bao) 分享的作品启发，并在其基础上修改扩展而来。感谢原作者。
+本项目基于 [AlexByoung/Claudized-Antigravity](https://github.com/AlexByoung/Claudized-Antigravity)（MIT 许可）扩展打磨而来，上游项目最初受 X（Twitter）上 [@Arcadia_Bao](https://x.com/Arcadia_Bao) 分享的作品启发。感谢原作者及社区贡献者。
 
 ## 许可
 
-[MIT](LICENSE)。霞鹜文楷字体不随本仓库分发，它使用 SIL Open Font License 1.1。
+[MIT](LICENSE)。霞鹜文楷字体（`fonts/` 目录）不随本仓库分发，请前往 [lxgw/LxgwWenKai](https://github.com/lxgw/LxgwWenKai) 下载安装或自行放入本机字体目录，`webfonts.js` 会自动将其作为网页字体提供给 Antigravity；它使用 SIL Open Font License 1.1。
 
 ---
 
 <a id="english"></a>
 ## English
 
-A runtime patch for Google Antigravity on Windows and macOS. It injects over Antigravity's built-in CDP port and never touches the installation.
+A runtime patch for Google Antigravity on Windows and macOS, extending [AlexByoung/Claudized-Antigravity](https://github.com/AlexByoung/Claudized-Antigravity) with the **ClaudeGravity** desktop-grade UI/UX layer (`gravity.css`, `gravity.js`). It injects over Antigravity's built-in CDP port and never touches the installation.
+
+- **ClaudeGravity UI/UX polish:** unified UI sans / reading serif (`Sitka Text` + optical `95%` LXGW WenKai) / mono typography, tightened markdown rhythm, clean borderless-fill blockquotes, refined inline code and single-frame code blocks/tables, sleek `42px` paper file-attachment chips (`PDF`/`DOCX`), `Chat / Code` sliding home tabs with an 80-item local prompt drawer, compact sidebar nav with a synchronized `50px` collapsed rail & live-filtered history overlay, account quota rings, polished Base UI menus, crisp native `ew-resize`/`ns-resize` sash cursors, and portable Windows launchers (`Launch-Claudized.vbs`, `Restart-Gravity.cmd`).
 
 - **Theme:** two color styles, each with a light and a dark palette, picked in Settings → Appearance → Color Style. *Clay* (default) is ivory and charcoal with clay-red accents. *Classic* is neutral white and dark like the Claude Code app, with blue selection and links. Both cover chat, sidebar, code highlighting and the embedded VS Code views. Fonts are picked separately in Settings → Appearance → Fonts: Latin is Claude-style (serif replies) or system, and Chinese is LXGW WenKai or Microsoft YaHei.
 - **Simplified Chinese UI:** about 1,550 strings plus template and context rules. Only controls are translated, never chat content or code. Switch languages in Settings → General → Language.
@@ -203,6 +216,6 @@ macOS: no Node install needed (the scripts fall back to the Node built into Anti
 
 Install: clone into `%USERPROFILE%\.antigravity-patch`, copy `config.example.json` to `config.json`, then run `watch.bat`. Run `autostart-on.bat` to start the watcher at login. `remove.bat` reverts everything.
 
-Inspired by and built upon the work shared by [@Arcadia_Bao](https://x.com/Arcadia_Bao) on X. Thanks to the original author.
+Based on [AlexByoung/Claudized-Antigravity](https://github.com/AlexByoung/Claudized-Antigravity) (MIT), originally inspired by [@Arcadia_Bao](https://x.com/Arcadia_Bao) on X. Thanks to the original authors. LXGW WenKai (SIL OFL 1.1) is not bundled in git — install it locally and `webfonts.js` serves it automatically.
 
 Not affiliated with Google or Anthropic. MIT licensed.

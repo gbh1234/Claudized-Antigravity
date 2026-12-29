@@ -36,7 +36,8 @@ const { buildProjectHideScript } = require('./projects');
 
 function buildExpression() {
   const config = readConfig();
-  return buildInjectExpression(readCss() + '\n' + fontFaceCss(), buildI18nScript() + '\n' + buildModeScript() + '\n' + buildTitleScript(config) + '\n' + buildProjectHideScript(config), config);
+  const local = name => fs.readFileSync(path.join(__dirname,name),'utf8');
+  return buildInjectExpression(readCss() + '\n' + local('gravity.css') + '\n' + fontFaceCss(), buildI18nScript() + '\n' + buildModeScript() + '\n' + buildTitleScript(config) + '\n' + buildProjectHideScript(config) + '\n;' + local('gravity.js'), config);
 }
 
 function shortTitle(page) {
@@ -257,6 +258,11 @@ async function watch() {
       await session.send('Runtime.addBinding', { name: SETTING_BINDING });
       await session.send('Runtime.addBinding', { name: UPDATE_BINDING });
       const res = await apply(entry);
+      const check = await session.evaluate("Boolean(window.__claudeGravity)");
+      log('ClaudeGravity active: '+check);
+      setTimeout(async()=>{
+        try { log('ClaudeGravity layout: '+await session.evaluate("JSON.stringify({logo:!!document.querySelector('[data-testid=\"app-logo-menu-trigger\"]'),home:!!document.querySelector('.agy-home'),tabs:!!document.querySelector('.cg-tabs'),mode:document.querySelector('.agy-home')?.dataset.cgMode})")) }catch{}
+      },4500);
       log(`[✓] 已注入: ${shortTitle(page)}  (${describe(res)})`);
     } catch (err) {
       const entry = attached.get(page.id);
@@ -322,10 +328,10 @@ async function watch() {
   // editors often write a file twice). Watching the folder rather than each
   // file survives editors that save by replacing the file.
   const watched = () =>
-    new Set(['theme.css', 'config.json', path.basename(localeFile(readConfig().locale))]);
-  let reloadTimer = null;
+    new Set(['gravity.js','gravity.css','theme.css', 'config.json', path.basename(localeFile(readConfig().locale))]);
+  let reloadTimer = null, configDirty = false;
   fs.watch(__dirname, (_event, name) => {
-    if (!name || !watched().has(name)) return;
+    if (!name || !watched().has(name)) return; if (name === 'config.json') configDirty = true;
     clearTimeout(reloadTimer);
     reloadTimer = setTimeout(async () => {
       try {
@@ -334,7 +340,7 @@ async function watch() {
         log(`[!] 读取 ${name} 失败，保持上一版: ${err.message}`);
         return;
       }
-      if (name === 'config.json') dock.configure(readConfig()); // layout / shortcut may have changed
+      if (configDirty) { configDirty = false; dock.configure(readConfig()); } // layout / shortcut may have changed
       const entries = [...attached.values()].filter(Boolean);
       await Promise.all(entries.map((e) => apply(e).catch(() => {})));
       log(`[↻] ${name} 已更新，重新应用到 ${entries.length} 个窗口`);

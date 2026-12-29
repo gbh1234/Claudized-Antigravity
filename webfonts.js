@@ -19,6 +19,7 @@ const DIRS =
         path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'Windows', 'Fonts'),
         path.join(process.env.WINDIR || 'C:\\Windows', 'Fonts'),
       ];
+DIRS.unshift(path.join(__dirname,'fonts'));
 // file name -> face; only these files are ever served
 const FACES = [
   { re: /^LXGWWenKai-Regular\.ttf$/i, family: 'LXGW WenKai', weight: 400, local: ['LXGW WenKai Regular', 'LXGWWenKai-Regular'] },
@@ -49,7 +50,8 @@ function fontFaceCss(faces = findFaces()) {
   return faces
     .map((f) => {
       const src = f.local.map((n) => `local(${JSON.stringify(n)})`).concat(`url(${JSON.stringify(URL_PREFIX + f.name)}) format("truetype")`);
-      return `@font-face { font-family: ${JSON.stringify(f.family)}; font-weight: ${f.weight}; font-style: normal; font-display: swap; src: ${src.join(', ')}; }`;
+      const adj = f.family === 'LXGW WenKai' ? ' size-adjust: 95%;' : '';
+      return `@font-face { font-family: ${JSON.stringify(f.family)}; font-weight: ${f.weight}; font-style: normal; font-display: swap;${adj} src: ${src.join(', ')}; }`;
     })
     .join('\n');
 }
@@ -57,7 +59,7 @@ function fontFaceCss(faces = findFaces()) {
 // Serve /__ag_fonts/<file> on a CDP page session. Call once per session.
 async function serveFonts(session, log) {
   session.on('Fetch.requestPaused', ({ requestId, request }) => {
-    const name = decodeURIComponent(new URL(request.url).pathname.slice(URL_PREFIX.length));
+    let name; try { name = decodeURIComponent(new URL(request.url).pathname.slice(URL_PREFIX.length)); } catch { session.send('Fetch.failRequest', { requestId, errorReason: 'InvalidURL' }).catch(() => {}); return; }
     const face = findFaces().find((f) => f.name.toLowerCase() === name.toLowerCase());
     if (!face) {
       session.send('Fetch.failRequest', { requestId, errorReason: 'FileNotFound' }).catch(() => {});
