@@ -8,6 +8,16 @@
 
 [English summary](#english)
 
+## 效果预览
+
+**浅色模式（Clay Light）**
+
+![Clay Light 效果预览](docs/preview-light.jpg)
+
+**深色模式（Clay Dark）**
+
+![Clay Dark 效果预览](docs/preview-dark.jpg)
+
 ## 功能
 
 **ClaudeGravity 桌面级体验增强（本仓库核心扩展）**
