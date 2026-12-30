@@ -35,7 +35,7 @@ const TITLE_DESTROY_EXPRESSION = `
 // ---------------------------------------------------------------------------
 // Page side.
 function titleMain(C) {
-  const VERSION = 7;
+  const VERSION = 8;
   if (window.__agTitles) {
     if (window.__agTitles.version === VERSION) return window.__agTitles.refresh(C);
     try { window.__agTitles.destroy(); } catch {}
@@ -369,12 +369,13 @@ function titleMain(C) {
     if (!enabled || destroyed || busy || !hook()) return;
     const myGen = gen;
     busy = true;
+    let pendingSave = false;
     try {
+      // Read once for this synchronous scan, not once per historical row.
       syncFromStorage();
       const sums = (store.getState().trajectorySummaries || {}).summaries || {};
       for (const [id, s] of Object.entries(sums)) {
         if (isCanceled(myGen)) return;
-        syncFromStorage();
         if (done.has(id) || !s) continue;
         const created = Number((s.createdTime && s.createdTime.seconds) || 0) * 1000;
         if (!Number.isFinite(created) || created < state.since) continue;
@@ -383,15 +384,22 @@ function titleMain(C) {
         const archived = !!(s.annotations && s.annotations.archived);
         if (meta.nestingDepth > 0 || meta.parentConversationId || archived || (title && CJK.test(title))) {
           done.set(id, created); // subagent, archived, or already Chinese
-          save();
+          pendingSave = true;
           continue;
         }
         if (!title) continue; // generated title not in yet
         if ((retryCount.get(id) || 0) >= MAX_RETRIES) continue;
         if (!claimLock(id)) continue;
         try {
-          syncFromStorage();
-          if (done.has(id) || isCanceled(myGen)) continue;
+          // Recheck after locking. save() also merges other windows' changes,
+          // so flush any skipped rows here before awaiting the agent.
+          if (pendingSave) {
+            save();
+            pendingSave = false;
+          } else {
+            syncFromStorage();
+          }
+          if (done.has(id) || created < state.since || isCanceled(myGen)) continue;
           let msg;
           try {
             msg = await firstMessage(id);
@@ -428,6 +436,7 @@ function titleMain(C) {
       // try again on the next tick
     } finally {
       busy = false;
+      if (pendingSave) save();
     }
   }
 
