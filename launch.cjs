@@ -28,7 +28,7 @@ async function main(){
       if(Number.isSafeInteger(pid)&&pid>0)try{process.kill(pid,0);alive=true}catch{}
       if(alive){
         const stamp=fs.statSync(PID_FILE).mtimeMs;
-        const outdated=['inject.js','cdp.js','webfonts.js'].some(f=>fs.statSync(path.join(__dirname,f)).mtimeMs>stamp);
+        const outdated=['inject.js','cdp.js','webfonts.js','titles.js','i18n.js','modes.js','projects.js','gemini-dock.js','update.js'].some(f=>fs.statSync(path.join(__dirname,f)).mtimeMs>stamp);
         if(!outdated){log('Watcher current: '+pid);return}
         log('Refreshing outdated watcher '+pid);
         require('node:child_process').execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-File',path.join(__dirname,'stop-outdated.ps1'),String(pid)],{windowsHide:true,timeout:15000});

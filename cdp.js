@@ -11,7 +11,7 @@ const APP_DATA = IS_MAC
   ? path.join(require('os').homedir(), 'Library', 'Application Support')
   : process.env.APPDATA || '';
 const PORT_FILE = path.join(APP_DATA, 'Antigravity', 'DevToolsActivePort');
-const PID_FILE = path.join(__dirname, '.watch.pid');
+const PID_FILE = path.join(__dirname, '.watch.pid'); const LOCAL_APP_URL = /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/i; function isAppPage(url) { return typeof url === 'string' && LOCAL_APP_URL.test(url); }
 
 // Returns the CDP port, or null when Antigravity has not written one.
 // AG_CDP_PORT overrides the file (handy if you launch with a fixed port).
@@ -37,10 +37,10 @@ async function listPages(port) {
   const targets = await res.json();
   return targets.filter(
     (t) =>
-      t.type === 'page' &&
-      t.webSocketDebuggerUrl &&
-      !t.url.startsWith('devtools://') &&
-      !t.url.startsWith('data:')
+      t.type === 'page' && t.webSocketDebuggerUrl && isAppPage(t.url)
+      /* local-only filter applied above */
+      
+      
   );
 }
 
@@ -158,7 +158,7 @@ function buildInjectExpression(css, i18nScript = '', look = {}) {
   const style = look.themeStyle === 'classic' ? 'classic' : 'clay';
   const latin = look.latinFont === 'system' ? 'system' : 'claude';
   const cjk = look.cjkFont === 'system' ? 'system' : 'wenkai';
-  return `(() => {
+  return `(() => { if (window.top !== window || !/^https?:\\/\\/(127\\.0\\.0\\.1|localhost)(:|\\/|$)/i.test(location.href)) return { skipped: true, version: ${JSON.stringify(PATCH_VERSION)}, style: ${JSON.stringify(style)}, i18n: 'off' };
     const css = ${JSON.stringify(css)};
     const apply = () => {
       let style = document.getElementById(${JSON.stringify(STYLE_ID)});
@@ -225,7 +225,7 @@ module.exports = {
   PORT_FILE,
   PID_FILE,
   readPort,
-  listPages,
+  isAppPage, listPages,
   listTargets,
   browserUserAgent,
   CdpSession,

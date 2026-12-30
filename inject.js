@@ -45,7 +45,7 @@ function shortTitle(page) {
   return t.length > 60 ? t.slice(0, 57) + "..." : t;
 }
 
-function describe(res) {
+function describe(res) { if (res && res.skipped) return '已跳过非本地页面';
   return `主题: ${res.theme}${res.style === 'classic' ? '（经典）' : ''} · 界面语言: ${res.i18n === 'off' ? '英文原版' : res.i18n}`;
 }
 
@@ -263,7 +263,7 @@ async function watch() {
       setTimeout(async()=>{
         try { log('ClaudeGravity layout: '+await session.evaluate("JSON.stringify({logo:!!document.querySelector('[data-testid=\"app-logo-menu-trigger\"]'),home:!!document.querySelector('.agy-home'),tabs:!!document.querySelector('.cg-tabs'),mode:document.querySelector('.agy-home')?.dataset.cgMode})")) }catch{}
       },4500);
-      log(`[✓] 已注入: ${shortTitle(page)}  (${describe(res)})`);
+      if (res && res.skipped) { log(`[i] 已跳过非本地页面: ${shortTitle(page)}`); } else { log(`[✓] 已注入: ${shortTitle(page)}  (${describe(res)})`); }
     } catch (err) {
       const entry = attached.get(page.id);
       if (entry) entry.session.close();
@@ -342,8 +342,8 @@ async function watch() {
       }
       if (configDirty) { configDirty = false; dock.configure(readConfig()); } // layout / shortcut may have changed
       const entries = [...attached.values()].filter(Boolean);
-      await Promise.all(entries.map((e) => apply(e).catch(() => {})));
-      log(`[↻] ${name} 已更新，重新应用到 ${entries.length} 个窗口`);
+      const results = await Promise.allSettled(entries.map((e) => apply(e))); const okCount = results.filter((r) => r.status === 'fulfilled').length; const failed = results.filter((r) => r.status === 'rejected'); if (failed.length > 0) log(`[!] ${name} 热更新失败 (${okCount}/${results.length} 成功): ${failed.map((r) => r.reason?.message || String(r.reason)).join('; ')}`); else log(`[↻] ${name} 已更新，重新应用到 ${okCount} 个窗口`);
+      // hot-reload logged above
     }, 200);
   });
 

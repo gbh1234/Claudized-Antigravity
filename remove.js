@@ -1,6 +1,8 @@
 // Undo the patch: stop the --watch daemon (if any), then strip the injected
 // <style> and marker attributes from every open Antigravity window.
 const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
 const { PID_FILE, readPort, listPages, CdpSession, REMOVE_EXPRESSION } = require('./cdp');
 const { readConfig } = require('./i18n');
 const { closeGeminiWindow } = require('./gemini-dock');
@@ -8,17 +10,54 @@ const { closeGeminiWindow } = require('./gemini-dock');
 function stopWatcher() {
   let pid;
   try {
-    pid = parseInt(fs.readFileSync(PID_FILE, 'utf8'), 10);
+    pid = parseInt(fs.readFileSync(PID_FILE, 'utf8').trim(), 10);
   } catch {
     return;
   }
+  const unlinkPid = () => {
+    try {
+      fs.unlinkSync(PID_FILE);
+    } catch {}
+  };
+  if (!Number.isInteger(pid) || pid <= 0) {
+    unlinkPid();
+    return;
+  }
+  let alive = false;
   try {
-    process.kill(pid);
-    console.log(`[✓] 已停止守护进程 (PID ${pid})`);
+    process.kill(pid, 0);
+    alive = true;
   } catch {}
+  if (!alive) {
+    unlinkPid();
+    return;
+  }
+  if (process.platform === 'win32') {
+    try {
+      execFileSync(
+        'powershell.exe',
+        ['-NoProfile', '-NonInteractive', '-File', path.join(__dirname, 'stop-outdated.ps1'), String(pid)],
+        { windowsHide: true, timeout: 10000 }
+      );
+      console.log(`[✓] 已停止守护进程 (PID ${pid})`);
+    } catch {
+      console.log(`[!] 跳过停止 PID ${pid}（非本目录守护进程），仅清理过期 PID 文件`);
+    }
+    unlinkPid();
+    return;
+  }
   try {
-    fs.unlinkSync(PID_FILE);
-  } catch {}
+    const cmd = execFileSync('ps', ['-p', String(pid), '-o', 'command='], { encoding: 'utf8', timeout: 5000 });
+    if (cmd.includes(path.join(__dirname, 'inject.js')) && cmd.includes('--watch')) {
+      process.kill(pid);
+      console.log(`[✓] 已停止守护进程 (PID ${pid})`);
+    } else {
+      console.log(`[!] 跳过停止 PID ${pid}（非本目录守护进程），仅清理过期 PID 文件`);
+    }
+  } catch {
+    console.log(`[!] 跳过停止 PID ${pid}（无法校验进程身份），仅清理过期 PID 文件`);
+  }
+  unlinkPid();
 }
 
 async function remove() {
