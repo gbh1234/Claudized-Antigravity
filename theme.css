@@ -60,7 +60,7 @@ body.theme-light {
   --secondary-foreground: #3D3D3A !important;
   --muted: #F2F0E9 !important;
   --muted-foreground: #73726C !important;
-  --placeholder: #9C9A92 !important;
+  --placeholder: #85837C !important;
 
   --primary: #C6613F !important;
   --primary-foreground: #FFFFFF !important;
@@ -81,7 +81,7 @@ body.theme-light {
   /* --ag-* : tokens consumed by section 3 */
   --ag-user-bubble: #F0EEE6;
   --ag-composer-border: rgba(31, 30, 29, 0.15);
-  --ag-composer-border-focus: rgba(31, 30, 29, 0.30);
+  --ag-composer-border-focus: rgba(31, 30, 29, 0.23);
   --ag-composer-shadow: 0 1px 2px rgba(31, 30, 29, 0.04), 0 6px 24px rgba(31, 30, 29, 0.06);
   --ag-accent-fill: #C6613F;
   --ag-accent-fill-hover: #B5552F;
@@ -91,7 +91,7 @@ body.theme-light {
   --ag-scroll-thumb-active: rgba(31, 30, 29, 0.34);
   --ag-sidebar-text: #3D3D3A;
   --ag-sidebar-text-strong: #141413;
-  --ag-sidebar-label: #85837C;
+  --ag-sidebar-label: #706E68;
 }
 
 
@@ -124,7 +124,7 @@ body.dark {
   --secondary-foreground: #C2C0B6 !important;
   --muted: #2B2A27 !important;
   --muted-foreground: #9C9A92 !important;
-  --placeholder: #75736C !important;
+  --placeholder: #8E8C84 !important;
 
   --primary: #D97757 !important;
   --primary-foreground: #FFFFFF !important;
@@ -144,7 +144,7 @@ body.dark {
 
   --ag-user-bubble: #1F1E1D;
   --ag-composer-border: rgba(222, 220, 209, 0.15);
-  --ag-composer-border-focus: rgba(222, 220, 209, 0.30);
+  --ag-composer-border-focus: rgba(222, 220, 209, 0.24);
   --ag-composer-shadow: 0 1px 2px rgba(0, 0, 0, 0.20), 0 8px 28px rgba(0, 0, 0, 0.28);
   --ag-accent-fill: #C6613F;
   --ag-accent-fill-hover: #D06D4B;
@@ -248,6 +248,10 @@ body.dark {
   padding-left: 0.9em !important;
   color: var(--secondary-foreground) !important;
 }
+[data-testid="planner-response-text"] blockquote::before {
+  display: none !important;
+  content: none !important;
+}
 [data-testid="planner-response-text"] a {
   color: var(--link) !important;
   text-decoration-color: color-mix(in srgb, var(--link) 40%, transparent) !important;
@@ -301,7 +305,7 @@ a:focus-visible,
 /* Light: ink-on-paper, low saturation */
 body.theme-light {
   --syntax-default-fg: #2B2A27 !important;
-  --syntax-comment: #8F8C84 !important;
+  --syntax-comment: #6F6D66 !important;
   --syntax-punctuation: #6F6D66 !important;
   --syntax-property: #A3412B !important;
   --syntax-tag: #A3412B !important;
@@ -324,7 +328,7 @@ body.theme-light {
 body.theme-dark,
 body.dark {
   --syntax-default-fg: #E8E5DC !important;
-  --syntax-comment: #857F73 !important;
+  --syntax-comment: #9C978B !important;
   --syntax-punctuation: #A8A396 !important;
   --syntax-property: #E5867A !important;
   --syntax-tag: #E5867A !important;
@@ -579,7 +583,11 @@ html:has(> body) {
 [class*="_code:not(pre_code)"] :is(strong, b),
 [data-testid="user-input-step"] :is(strong, b) {
   font-weight: 600 !important;
-  color: color-mix(in srgb, var(--foreground) 80%, var(--background)) !important;
+  color: var(--foreground) !important;
+}
+
+[data-testid="planner-response-text"] a :is(strong, b) {
+  color: inherit !important;
 }
 
 /* 代码与终端层 */

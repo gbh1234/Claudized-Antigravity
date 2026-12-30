@@ -130,7 +130,7 @@ function modeMain(C) {
       position: fixed; min-width: 200px; padding: 5px; box-sizing: border-box;
       background: var(--m-bg); color: var(--m-fg);
       border: 1px solid var(--m-border); border-radius: 14px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+      box-shadow: var(--cg-shadow-menu, 0 4px 14px rgba(31, 30, 29, 0.08), 0 1px 3px rgba(31, 30, 29, 0.05));
       -webkit-app-region: no-drag; z-index: 2147483600;
       opacity: 0; transform: translateY(-4px); pointer-events: none;
       transition: opacity 120ms ease, transform 120ms ease;

@@ -415,7 +415,7 @@
     showRows(pages.get(curKey)??0);
     if(focusKey&&tabButtons.has(focusKey))tabButtons.get(focusKey).focus({preventScroll:true});
     else if(opener?.matches?.(':focus-visible'))q('button',list)?.focus({preventScroll:true});
-    requestAnimationFrame(()=>{if(panel.isConnected)panel.scrollIntoView({block:'nearest',inline:'nearest'})});
+    requestAnimationFrame(()=>{if(!panel.isConnected)return;const r=panel.getBoundingClientRect();if(r.bottom>window.innerHeight-8||r.top<46)panel.scrollIntoView({block:'nearest',inline:'nearest'})});
   }
   function outside(e){
     for(const panel of document.querySelectorAll('.cg-prompts')){
