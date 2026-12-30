@@ -1024,7 +1024,7 @@ html:not([data-ag-cjk="system"]) .agy-sheet [data-testid="planner-response-text"
   -webkit-text-stroke: 0.28px currentColor;
 }
 
-html:not([data-ag-cjk="system"]) .agy-sheet [data-testid="planner-response-text"] :is(code, pre, kbd, samp) {
+html:not([data-ag-cjk="system"]) .agy-sheet [data-testid="planner-response-text"] :is(code, pre, kbd, samp, .katex, math) {
   -webkit-text-stroke: 0;
 }
 
@@ -1163,6 +1163,16 @@ body.dark .agy-sheet [data-testid="planner-response-text"] code:not(pre *) {
 
 .agy-sheet [data-testid="planner-response-text"] a > code:not(pre *) {
   color: inherit;
+}
+
+/* Match KaTeX formulas optically with 15.5px prose & 95% WenKai */
+.agy-sheet [data-testid="planner-response-text"] .katex {
+  font-size: 1.05em !important;
+  -webkit-text-stroke: 0 !important;
+}
+
+.agy-sheet [data-testid="planner-response-text"] .katex-display .katex {
+  font-size: 1.14em !important;
 }
 
 .agy-sheet [data-testid="planner-response-text"] pre {
